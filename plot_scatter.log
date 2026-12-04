@@ -1,0 +1,246 @@
+
+  ___  ____  ____  ____  ____ ®
+ /__    /   ____/   /   ____/      18.0
+___/   /   /___/   /   /___/       MP—Parallel Edition
+
+ Statistics and Data Science       Copyright 1985-2023 StataCorp LLC
+                                   StataCorp
+                                   4905 Lakeway Drive
+                                   College Station, Texas 77845 USA
+                                   800-STATA-PC        https://www.stata.com
+                                   979-696-4600        stata@stata.com
+
+Stata license: Single-user 2-core  perpetual
+Serial number: 501806366048
+  Licensed to: 公众号石用软件
+               shiyrj.top
+
+Notes:
+      1. Stata is running in batch mode.
+      2. Unicode is supported; see help unicode_advice.
+      3. More than 2 billion observations are allowed; see help obs_advice.
+      4. Maximum number of variables is set to 5,000 but can be increased;
+          see help set_maxvar.
+
+. do plot_scatter.do 
+
+. *============================================================================
+> ==
+. * 文件名：plot_scatter.do
+. * 功能  ：城市层面散点图——试点城市规模 vs 政策生效年份
+. *   图4  各县市的公司—年度观测数（对数）与政策生效年份的散点，按批次着色，
+. *         叠加拟合线，用于检验试点选择是否与城市规模（上市公司数量）相关
+. *   图5  同上，但改用 2024 年截面：该城市上市公司家数
+. * 输出  ：D:\cxdownload\figs\*.png（300dpi）、*.pdf（矢量）
+. *============================================================================
+> ==
+. clear all
+
+. set more off
+
+. set linesize 120
+
+. graph set window fontface "Microsoft YaHei"
+
+. 
+. global dta "D:\cxdownload\上市公司_控制变量_含综试区DID.dta"
+
+. global fig "D:\cxdownload\figs"
+
+. capture mkdir "$fig"
+
+. 
+. *==============================================================================
+. * 图4：城市观测数（对数） vs 政策生效年份
+. *==============================================================================
+. preserve
+
+.     use "$dta", clear
+(上市公司控制变量 + 跨境电商综试区DID政策变量)
+
+.     keep if Treat_c == 1
+(8,750 observations deleted)
+
+. 
+.     * 城市层面汇总：观测数、公司数、首批年份
+.     collapse (count) obs = stkcd (count) firms = stkcd ///
+>              (min) first_year = year, by(citykey batch policy_year)
+
+.     gen lng_obs = log(obs)
+
+. 
+.     * 批次标注
+.     tostring batch, gen(batchs) format(%1.0f)
+batchs generated as str1
+
+.     replace batchs = "第" + batchs + "批"
+variable batchs was str1 now str7
+(165 real changes made)
+
+. 
+.     quietly summarize obs
+
+.     di as txt "城市数 = " r(N) "  观测数 min/max = " r(min) "/" r(max)
+城市数 = 165  观测数 min/max = 4/5011
+
+.     quietly correlate lng_obs policy_year
+
+.     di as txt "  相关系数 corr(log观测数, 生效年份) = " %6.3f r(rho)
+  相关系数 corr(log观测数, 生效年份) = -0.663
+
+. 
+.     * 去掉取对数后的极端城市（北上深）以便看清主体，同时保留全部
+.     quietly summarize lng_obs, detail
+
+.     local p95 = r(p95)
+
+. 
+.     twoway ///
+>         (scatter lng_obs policy_year if lng_obs <= `p95', ///
+>                 mcolor(navy) msymbol(O) msize(medium) mlwidth(none)) ///
+>         (scatter lng_obs policy_year if lng_obs > `p95', ///
+>                 mcolor(cranberry) msymbol(D) msize(medium)) ///
+>         (lfit lng_obs policy_year, lcolor(gs6) lwidth(medthick)), ///
+>         ytitle("该城市公司—年度观测数（对数）") ///
+>         xtitle("政策生效年份") ///
+>         xlabel(2015 2016 2019 2020 2022 2023 2025, angle(0) labsize(small)) ///
+>         ylabel(, angle(0) labsize(small)) ///
+>         legend(order(1 "试点城市" 2 "观测数最多的城市（P95 以上）" ///
+>                      3 "线性拟合") rows(1) size(vsmall) region(lcolor(none))) ///
+>         title("图4  试点城市规模与政策生效年份", size(medium)) ///
+>         note("注：每个点为样本内 165 个试点城市之一；纵轴取对数以压缩右偏。" + ///
+>              "拟合线向下倾斜说明越晚获批的城市规模越小。", size(vsmall)) ///
+>         graphregion(color(white)) plotregion(color(white)) ///
+>         scheme(s1color)
+
+.     graph export "$fig\图4_试点城市规模散点.png", width(2400) replace
+file D:\cxdownload\figs\图4_试点城市规模散点.png saved as PNG format
+
+.     graph export "$fig\图4_试点城市规模散点.pdf", replace
+file D:\cxdownload\figs\图4_试点城市规模散点.pdf saved as PDF format
+
+. 
+.     * 分批次均值，辅助解读
+.     tabstat lng_obs obs, by(batch) statistics(mean p50 min max n) format(%9.2f)
+
+Summary statistics: Mean, p50, Min, Max, N
+Group variable: batch (综试区批次(1-8))
+
+   batch |   lng_obs       obs
+---------+--------------------
+       1 |      7.65   2093.00
+         |      7.65   2093.00
+         |      7.65   2093.00
+         |      7.65   2093.00
+         |      1.00      1.00
+---------+--------------------
+       2 |      7.00   1512.25
+         |      6.86    952.00
+         |      5.94    381.00
+         |      8.51   4945.00
+         |     12.00     12.00
+---------+--------------------
+       3 |      6.07    685.05
+         |      6.07    433.50
+         |      4.29     73.00
+         |      8.52   5011.00
+         |     22.00     22.00
+---------+--------------------
+       4 |      5.11    251.95
+         |      5.17    176.00
+         |      2.64     14.00
+         |      6.49    661.00
+         |     22.00     22.00
+---------+--------------------
+       5 |      4.37    121.10
+         |      4.38     80.00
+         |      2.64     14.00
+         |      6.25    519.00
+         |     41.00     41.00
+---------+--------------------
+       6 |      3.94     81.50
+         |      4.17     64.50
+         |      1.79      6.00
+         |      6.01    408.00
+         |     24.00     24.00
+---------+--------------------
+       7 |      3.95     70.32
+         |      4.28     72.00
+         |      1.61      5.00
+         |      5.42    225.00
+         |     31.00     31.00
+---------+--------------------
+       8 |      3.42     44.67
+         |      3.42     31.50
+         |      1.39      4.00
+         |      4.88    132.00
+         |     12.00     12.00
+---------+--------------------
+   Total |      4.69    306.01
+         |      4.63    103.00
+         |      1.39      4.00
+         |      8.52   5011.00
+         |    165.00    165.00
+------------------------------
+
+. restore
+
+. 
+. *==============================================================================
+. * 图5：2024 年截面——城市上市公司家数 vs 政策生效年份
+. *==============================================================================
+. preserve
+
+.     use "$dta", clear
+(上市公司控制变量 + 跨境电商综试区DID政策变量)
+
+.     keep if year == 2024 & Treat_c == 1
+(54,907 observations deleted)
+
+.     collapse (count) firms = stkcd, by(citykey policy_year)
+
+.     gen lng_firms = log(firms)
+
+.     quietly correlate lng_firms policy_year
+
+.     di as txt _n "  2024 截面 corr(log公司数, 生效年份) = " %6.3f r(rho)
+
+  2024 截面 corr(log公司数, 生效年份) = -0.674
+
+.     quietly count
+
+.     di as txt "  2024 年有观测的试点城市数 = " r(N)
+  2024 年有观测的试点城市数 = 161
+
+. 
+.     twoway ///
+>         (scatter lng_firms policy_year, ///
+>                 mcolor(navy) msymbol(O) msize(medium)) ///
+>         (lfit lng_firms policy_year, lcolor(gs6) lwidth(medthick)), ///
+>         ytitle("2024 年该城市上市公司家数（对数）") ///
+>         xtitle("政策生效年份") ///
+>         xlabel(2015 2016 2019 2020 2022 2023, angle(0) labsize(small)) ///
+>         ylabel(, angle(0) labsize(small)) ///
+>         legend(off) ///
+>         title("图5  2024 年截面：试点城市上市公司家数与生效年份", size(medium)) ///
+>         note("注：第八批（2025 年生效）在 2024 年截面中无观测。" + ///
+>              "横轴为政策生效年份，拟合线斜率反映早期与晚期试点城市的规模差异。", ///
+>              size(vsmall)) ///
+>         graphregion(color(white)) plotregion(color(white)) ///
+>         scheme(s1color)
+
+.     graph export "$fig\图5_截面规模散点.png", width(2400) replace
+file D:\cxdownload\figs\图5_截面规模散点.png saved as PNG format
+
+.     graph export "$fig\图5_截面规模散点.pdf", replace
+file D:\cxdownload\figs\图5_截面规模散点.pdf saved as PDF format
+
+. restore
+
+. 
+. di as txt _n "图形已输出到：" "$fig"
+
+图形已输出到：D:\cxdownload\figs
+
+. 
+end of do-file
