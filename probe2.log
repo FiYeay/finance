@@ -1,0 +1,162 @@
+
+  ___  ____  ____  ____  ____ ®
+ /__    /   ____/   /   ____/      18.0
+___/   /   /___/   /   /___/       MP—Parallel Edition
+
+ Statistics and Data Science       Copyright 1985-2023 StataCorp LLC
+                                   StataCorp
+                                   4905 Lakeway Drive
+                                   College Station, Texas 77845 USA
+                                   800-STATA-PC        https://www.stata.com
+                                   979-696-4600        stata@stata.com
+
+Stata license: Single-user 2-core  perpetual
+Serial number: 501806366048
+  Licensed to: 公众号石用软件
+               shiyrj.top
+
+Notes:
+      1. Stata is running in batch mode.
+      2. Unicode is supported; see help unicode_advice.
+      3. More than 2 billion observations are allowed; see help obs_advice.
+      4. Maximum number of variables is set to 5,000 but can be increased;
+          see help set_maxvar.
+
+. do probe2.do 
+
+. clear all
+
+. set more off
+
+. use "D:\cxdownload\上市公司 控制变量_剔除金融剔除ST或PT已缩尾(2).dta", clear
+(淘宝知行数据分析，每月上新大量独有数据，均价低至5.88元。知行数据分析https://zx
+> shuju.taobao.com/)
+
+. 
+. di "=== VERSION ==="
+=== VERSION ===
+
+. di c(stata_version)
+18
+
+. di "=== N ==="
+=== N ===
+
+. count
+  59,241
+
+. di "=== VARLIST ==="
+=== VARLIST ===
+
+. ds
+stkcd               ATO                 Balance1            AgC1_1
+year                Cashflow            Balance2            AgC1_2
+证券代码            INV                 TobinQ              AgC1_3
+行业代码            FIXED               SOE                 AgC2
+省份                Growth              ListAge             Employ
+所属城市            Loss                FirmAge             Cap1
+企业区域            Board               INST                Cap2
+管制行业            Indep               Mshare              Pay
+Size                Dual                Mfee                知行数据分析
+Lev                 Top1                Occupy              是否发生ST~T
+ROA                 Top5                Big4
+ROE                 Top10               Industry
+
+. di "=== DESCRIBE ==="
+=== DESCRIBE ===
+
+. describe, fullnames
+
+Contains data from D:\cxdownload\上市公司 控制变量_剔除金融剔除ST或PT已缩尾(2).
+> dta
+ Observations:        59,241                  淘宝知行数据分析，每
+                                                月上新大量独有数据，
+                                                均价低至5.88元。知行数
+                                                据分析https://zxshuju.taobao
+                                                .com/
+    Variables:            46                  7 May 2025 18:01
+-------------------------------------------------------------------------------
+Variable      Storage   Display    Value
+    name         type    format    label      Variable label
+-------------------------------------------------------------------------------
+stkcd           long    %10.0g                证券代码
+year            int     %10.0g                年份 (从Accper提取)
+证券代码        str6    %9s                   证券代码
+行业代码        str3    %9s                   行业代码
+省份            str24   %24s                  所属省份
+所属城市        str30   %30s                  所属城市
+企业区域        float   %9.0g                 东部为2，中部为1，西部为0
+管制行业        float   %9.0g                 
+Size            float   %9.0g                 公司规模
+Lev             float   %9.0g                 资产负债率
+ROA             float   %9.0g                 总资产净利润率
+ROE             float   %9.0g                 净资产收益率
+ATO             float   %9.0g                 总资产周转率
+Cashflow        float   %9.0g                 现金流比率
+INV             float   %9.0g                 存货占比
+FIXED           float   %9.0g                 固定资产占比
+Growth          float   %9.0g                 营业收入增长率
+Loss            float   %9.0g                 是否亏损
+Board           float   %9.0g                 董事人数
+Indep           float   %9.0g                 独立董事占比
+Dual            float   %9.0g                 两职合一
+Top1            float   %9.0g                 第一大股东持股比例
+Top5            float   %9.0g                 前五大股东持股比例
+Top10           float   %9.0g                 前十大股东持股比例
+Balance1        float   %9.0g                 股权制衡度
+Balance2        float   %9.0g                 股权制衡度
+TobinQ          float   %9.0g                 托宾Q值
+SOE             float   %9.0g                 股权性质
+ListAge         float   %9.0g                 上市年限
+FirmAge         float   %9.0g                 公司成立年限
+INST            float   %9.0g                 机构投资者持股比例
+Mshare          float   %9.0g                 管理层持股比例
+Mfee            float   %9.0g                 管理费用率
+Occupy          float   %9.0g                 大股东资金占用
+Big4            float   %9.0g                 是否四大
+Industry        str2    %9s                   行业
+AgC1_1          float   %9.0g                 第一类代理成本-管理费用率
+AgC1_2          float   %9.0g                 第一类代理成本-经营费用率
+AgC1_3          float   %9.0g                 第一类代理成本-总资产周转率
+AgC2            float   %9.0g                 第二类代理成本
+Employ          float   %9.0g                 员工总人数
+Cap1            float   %9.0g                 资产总计/员工人数
+Cap2            float   %9.0g                 资产总计/营业收入
+Pay             float   %9.0g                 Pay
+知行数据分析    str127  %127s                 https://zxshuju.taobao.com/
+是否发生ST或ST或PT
+                byte    %10.0g                是否发生ST或*ST或PT
+-------------------------------------------------------------------------------
+Sorted by: stkcd  year
+
+. di "=== YEAR RANGE ==="
+=== YEAR RANGE ===
+
+. summarize year
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+        year |     59,241    2016.127    6.369591       2001       2024
+
+. di "=== PROVINCE VALUES ==="
+=== PROVINCE VALUES ===
+
+. levelsof 省份, local(p)
+`"上海市"' `"云南省"' `"内蒙古自治区"' `"北京市"' `"吉林省"' `"四川省"' `"天津
+> 市"' `"宁夏回族自治区"' `"安徽省"' `"山东省"' `"山西省"' `"广东省"' `"广西壮
+> 族自治区"' `"开曼群岛"' `"新疆维吾尔自治区"' `"江苏省"' `"江西省"' `"河北省"'
+>  `"河南省"' `"浙江省"' `"海南省"' `"湖北省"' `"湖南省"' `"甘肃省"' `"福建省"'
+>  `"西藏自治区"' `"贵州省"' `"辽宁省"' `"重庆市"' `"陕西省"' `"青海省"' `"香港
+> 特别行政区"' `"黑龙江省"'
+
+. di "PROV: `p'"
+PROV: `上海市"' `"云南省"' `"内蒙古自治区"' `"北京市"' `"吉林省"' `"四川省"' `"
+> 天津市"' `"宁夏回族自治区"' `"安徽省"' `"山东省"' `"山西省"' `"广东省"' `"广
+> 西壮族自治区"' `"开曼群岛"' `"新疆维吾尔自治区"' `"江苏省"' `"江西省"' `"河北
+> 省"' `"河南省"' `"浙江省"' `"海南省"' `"湖北省"' `"湖南省"' `"甘肃省"' `"福建
+> 省"' `"西藏自治区"' `"贵州省"' `"辽宁省"' `"重庆市"' `"陕西省"' `"青海省"' `"
+> 香港特别行政区"' `"黑龙江省"'" invalid name
+r(198);
+
+end of do-file
+r(198);

@@ -1,0 +1,4 @@
+=== boot pid=15264 ts=2026-10-23 15:23:47.724 cwd=f:\12月27日\overrides argv=C:\Users\lenovo\.workbuddy\binaries\node\versions\22.22.2-6\node_modules\@tencent\slidep\dist\index.js inspect D://221//金融大数据分析_AI项目学习课堂课件.pptx --out C:/Users/lenovo/AppData/Local/Temp/slidep-inspect.UCuIDv ===
+[2026-10-23 15:23:47.720] [INFO ] [pid=15264] [server-url] baseUrl=http://localhost:39099 source=portFile(C:\Users\lenovo\.workbuddy\tencent-docs-engine.port)
+=== boot pid=22932 ts=2026-10-29 23:09:03.105 cwd=f:\12月27日\overrides argv=C:\Users\lenovo\.workbuddy\binaries\node\versions\22.22.2-6\node_modules\@tencent\slidep\dist\index.js inspect D:/221/金融大数据分析_AI项目学习课堂课件.pptx --out C:/Users/lenovo/AppData/Local/Temp/slidep-inspect.hWyUlH ===
+[2026-10-29 23:09:03.102] [INFO ] [pid=22932] [server-url] baseUrl=http://localhost:39099 source=portFile(C:\Users\lenovo\.workbuddy\tencent-docs-engine.port)
